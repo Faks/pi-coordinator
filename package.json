@@ -2,6 +2,8 @@
   "name": "pi-coordinator",
   "version": "1.0.0",
   "description": "Four-phase workflow: Research → Synthesis → Implementation → Verification, based on Claude Code coordinator feature preview.",
+  "author": "Faks",
+  "license": "MIT",
   "keywords": [
     "pi-package"
   ],
