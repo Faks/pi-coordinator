@@ -1,4 +1,3 @@
-"use strict";
 
 /**
  * Coordinator system prompt template.

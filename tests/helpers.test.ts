@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   displayName,
   truncate,
-  formatElapsed,
   formatOutput,
   formatExpandedOutput,
   getStatusColor,
@@ -53,32 +52,6 @@ describe("utils/helpers.ts", () => {
 
     it("should handle maxLength of 1", () => {
       expect(truncate("hello", 1)).toBe("h…");
-    });
-  });
-
-  describe("formatElapsed", () => {
-    it("should format 0ms as 0s", () => {
-      expect(formatElapsed(0)).toBe("0s");
-    });
-
-    it("should format 1000ms as 1s", () => {
-      expect(formatElapsed(1000)).toBe("1s");
-    });
-
-    it("should format 1500ms as 2s (rounded up)", () => {
-      expect(formatElapsed(1500)).toBe("2s");
-    });
-
-    it("should format 500ms as 1s (rounded up)", () => {
-      expect(formatElapsed(500)).toBe("1s");
-    });
-
-    it("should format 60000ms as 60s", () => {
-      expect(formatElapsed(60000)).toBe("60s");
-    });
-
-    it("should format 999ms as 1s (rounded up)", () => {
-      expect(formatElapsed(999)).toBe("1s");
     });
   });
 

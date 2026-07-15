@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { coordinatorSystemPrompt } from "../src/prompts/coordinator.js";
-import { RESEARCHER_PROMPT } from "../src/prompts/researcher.js";
-import { IMPLEMENTER_PROMPT } from "../src/prompts/implementer.js";
-import { VERIFIER_PROMPT } from "../src/prompts/verifier.js";
 
 describe("prompts", () => {
   describe("coordinatorSystemPrompt", () => {
@@ -93,61 +90,4 @@ describe("prompts", () => {
     });
   });
 
-  describe("RESEARCHER_PROMPT", () => {
-    it("should be a non-empty string", () => {
-      expect(RESEARCHER_PROMPT.length).toBeGreaterThan(0);
-    });
-
-    it("should mention read-only access", () => {
-      expect(RESEARCHER_PROMPT).toContain("READ-ONLY");
-    });
-
-    it("should mention scratchpad", () => {
-      expect(RESEARCHER_PROMPT).toContain("scratchpad");
-    });
-
-    it("should mention writing findings", () => {
-      expect(RESEARCHER_PROMPT).toContain("findings");
-    });
-  });
-
-  describe("IMPLEMENTER_PROMPT", () => {
-    it("should be a non-empty string", () => {
-      expect(IMPLEMENTER_PROMPT.length).toBeGreaterThan(0);
-    });
-
-    it("should mention following specs", () => {
-      expect(IMPLEMENTER_PROMPT).toContain("spec");
-    });
-
-    it("should mention not improvising", () => {
-      expect(IMPLEMENTER_PROMPT).toContain("Do not improvise");
-    });
-
-    it("should mention writing summary", () => {
-      expect(IMPLEMENTER_PROMPT).toContain("summary");
-    });
-  });
-
-  describe("VERIFIER_PROMPT", () => {
-    it("should be a non-empty string", () => {
-      expect(VERIFIER_PROMPT.length).toBeGreaterThan(0);
-    });
-
-    it("should mention verification", () => {
-      expect(VERIFIER_PROMPT).toContain("verify");
-    });
-
-    it("should mention skepticism", () => {
-      expect(VERIFIER_PROMPT).toContain("skepticism");
-    });
-
-    it("should mention not being the implementer", () => {
-      expect(VERIFIER_PROMPT).toContain("NOT the implementer");
-    });
-
-    it("should mention proving code works", () => {
-      expect(VERIFIER_PROMPT).toContain("PROVING");
-    });
-  });
 });

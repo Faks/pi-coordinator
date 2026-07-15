@@ -1,4 +1,3 @@
-"use strict";
 
 /**
  * Possible statuses for an agent during execution.

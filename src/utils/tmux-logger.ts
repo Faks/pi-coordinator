@@ -1,4 +1,3 @@
-"use strict";
 
 /**
  * Tmux log utility — manages a tmux pane that tails agent output.

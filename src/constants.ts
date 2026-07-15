@@ -1,5 +1,3 @@
-"use strict";
-
 /**
  * All magic numbers, strings, and defaults for the coordinator extension.
  * Zero magic numbers anywhere in the codebase.
@@ -61,15 +59,6 @@ export const MAX_EXPANDED_OUTPUT_LENGTH = 4000;
 /** Info notification type */
 export const NOTIFY_INFO = "info";
 
-/** Success notification type */
-export const NOTIFY_SUCCESS = "success";
-
-/** Error notification type */
-export const NOTIFY_ERROR = "error";
-
-/** Warning notification type */
-export const NOTIFY_WARNING = "warning";
-
 // ── Agent Tool Sets ─────────────────────────────────────────────────────
 
 /** Tools available to researcher agents */
@@ -95,11 +84,6 @@ export const VERIFY_PREFIX = "verify-";
 /** Scratchpad file prefix for general notes */
 export const NOTES_PREFIX = "notes-";
 
-/** Agent role name keys */
-export const AGENT_RESEARCHER = "researcher";
-export const AGENT_IMPLEMENTER = "implementer";
-export const AGENT_VERIFIER = "verifier";
-
 // ── Scratchpad README Content ───────────────────────────────────────────
 
 /** Content of the scratchpad README.md file */
@@ -117,18 +101,6 @@ export const SCRATCHPAD_README = [
   "",
   "Files are wiped at the start of each new session.",
 ].join("\n");
-
-/** Coordinator system prompt template key */
-export const PROMPT_COORDINATOR = "coordinator";
-
-/** Researcher system prompt template key */
-export const PROMPT_RESEARCHER = "researcher";
-
-/** Implementer system prompt template key */
-export const PROMPT_IMPLEMENTER = "implementer";
-
-/** Verifier system prompt template key */
-export const PROMPT_VERIFIER = "verifier";
 
 // ── Animation Constants ─────────────────────────────────────────────────
 
@@ -148,8 +120,3 @@ export const WIDGET_COLUMNS = 1;
 
 /** Gap between columns in the widget grid (spaces) */
 export const WIDGET_GAP = 1;
-
-/** Agent role display names */
-export const DISPLAY_RESEARCHER = "Researcher";
-export const DISPLAY_IMPLEMENTER = "Implementer";
-export const DISPLAY_VERIFIER = "Verifier";

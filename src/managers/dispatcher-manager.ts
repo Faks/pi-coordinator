@@ -21,7 +21,7 @@ import type { AgentStatus } from "../enums/agent-status.js";
  * Manages the lifecycle of agent subprocesses.
  * Handles spawning pi processes, parsing JSON events, and cleanup.
  */
-export type SpawnFactory = (command: string, args: string[], options?: Record<string, unknown>) => ChildProcess;
+type SpawnFactory = (command: string, args: string[], options?: Record<string, unknown>) => ChildProcess;
 
 export class DispatcherManager {
   private startTime = 0;

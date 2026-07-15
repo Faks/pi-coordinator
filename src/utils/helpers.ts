@@ -1,4 +1,3 @@
-"use strict";
 
 /**
  * Common utility functions used across the coordinator extension.
@@ -29,13 +28,6 @@ export function displayName(name: string): string {
  */
 export function truncate(s: string, maxLength: number): string {
   return s.length > maxLength ? s.slice(0, maxLength) + "…" : s;
-}
-
-/**
- * Formats elapsed milliseconds into a human-readable seconds string.
- */
-export function formatElapsed(ms: number): string {
-  return `${Math.round(ms / 1000)}s`;
 }
 
 /**

@@ -8,10 +8,7 @@ import {
   MAX_EXPANDED_OUTPUT_LENGTH,
   MAX_OUTPUT_LENGTH,
   NOTES_PREFIX,
-  NOTIFY_ERROR,
   NOTIFY_INFO,
-  NOTIFY_SUCCESS,
-  NOTIFY_WARNING,
   PI_MODE,
   PI_NO_EXTENSIONS,
   PI_THINKING,
@@ -100,18 +97,6 @@ describe("constants.ts", () => {
   describe("Notification Types", () => {
     it("should define info notification", () => {
       expect(NOTIFY_INFO).toBe("info");
-    });
-
-    it("should define success notification", () => {
-      expect(NOTIFY_SUCCESS).toBe("success");
-    });
-
-    it("should define error notification", () => {
-      expect(NOTIFY_ERROR).toBe("error");
-    });
-
-    it("should define warning notification", () => {
-      expect(NOTIFY_WARNING).toBe("warning");
     });
   });
 
