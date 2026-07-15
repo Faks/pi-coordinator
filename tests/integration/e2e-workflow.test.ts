@@ -89,7 +89,7 @@ describe("Integration: E2E Workflow", () => {
     expect(args).toContain(PI_MODE);
     expect(args).toContain("--no-extensions");
     expect(args).toContain("--model");
-    expect(args).toContain(DEFAULT_MODEL);
+    expect(args).toContain("kilo/google/gemini-2.5-flash-lite:free");
     expect(args).toContain("--tools");
     expect(args).toContain(RESEARCHER_TOOLS);
     expect(args).toContain("--thinking");

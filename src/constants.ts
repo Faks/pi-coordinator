@@ -46,6 +46,9 @@ export const STATUS_UPDATE_INTERVAL = 1000;
 /** Widget animation tick interval (ms) */
 export const TICK_INTERVAL = 1000;
 
+/** Agent subprocess timeout (ms) — kills hung processes (default 90s) */
+export const AGENT_TIMEOUT_MS = 90_000;
+
 // ── Output Truncation Limits ────────────────────────────────────────────
 
 /** Maximum output length before truncation */

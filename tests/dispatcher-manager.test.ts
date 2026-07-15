@@ -462,10 +462,9 @@ describe("managers/dispatcher-manager.ts", () => {
     expect(args[modelIndex + 1]).toBe("openai/gpt-4");
   });
 
-  it("should use default model when context model is null", async () => {
+  it("should use free cloud model when context model is null", async () => {
     const { DispatcherManager } = await import("../src/managers/dispatcher-manager.js");
     const { AgentRole } = await import("../src/enums/agent-role.js");
-    const { DEFAULT_MODEL } = await import("../src/constants.js");
     const { createMockAgentState } = await import("./mocks.js");
 
     const mockSpawn = vi.fn<(cmd: string, args: string[], opts?: Record<string, unknown>) => ChildProcess>();
@@ -494,7 +493,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const args = mockSpawn.mock.calls[0][1];
     const modelIndex = args.indexOf("--model");
     expect(modelIndex).toBeGreaterThan(-1);
-    expect(args[modelIndex + 1]).toBe(DEFAULT_MODEL);
+    expect(args[modelIndex + 1]).toBe("kilo/google/gemini-2.5-flash-lite:free");
   });
 
   it("should handle tool_execution_start without string args (falsy preview branch)", async () => {

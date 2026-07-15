@@ -11,9 +11,9 @@ import { TmuxLogger } from "../utils/tmux-logger.js";
 import type { ChildProcess } from "node:child_process";
 import { displayName } from "../utils/helpers.js";
 import {
-  DEFAULT_MODEL,
   PI_MODE,
   PI_THINKING,
+  AGENT_TIMEOUT_MS,
 } from "../constants.js";
 import type { AgentStatus } from "../enums/agent-status.js";
 
@@ -26,6 +26,7 @@ type SpawnFactory = (command: string, args: string[], options?: Record<string, u
 export class DispatcherManager {
   private startTime = 0;
   private readonly spawn: SpawnFactory;
+  private readonly timeoutMs: number;
 
   constructor(
     private readonly options: DispatcherOptions,
@@ -33,6 +34,7 @@ export class DispatcherManager {
     spawnFactory?: SpawnFactory,
   ) {
     this.spawn = spawnFactory || _spawn;
+    this.timeoutMs = AGENT_TIMEOUT_MS;
   }
 
   /**
@@ -54,9 +56,12 @@ export class DispatcherManager {
       this.options.updateWidget();
     }, 1000);
 
-    const model = this.options.ctx.model
+    // Use configured model, or fall back to a reliable free cloud model
+    // (local llama.cpp servers are often unreachable and cause hangs)
+    const ctxModel = this.options.ctx.model
       ? `${this.options.ctx.model.provider}/${this.options.ctx.model.id}`
-      : DEFAULT_MODEL;
+      : null;
+    const model = ctxModel || "kilo/google/gemini-2.5-flash-lite:free";
     const agentKey = agentState.def.name.toLowerCase().replace(/\s+/g, "-");
     const sessionFile = `${this.options.sessionDir}/${agentKey}.json`;
 
@@ -90,6 +95,11 @@ export class DispatcherManager {
         stdio: ["ignore", "pipe", "pipe"],
         env: { ...process.env },
       });
+
+      // Kill subprocess if it hangs (e.g., model unreachable, no API key)
+      const killTimer = setTimeout(() => {
+        try { proc.kill(); } catch { /* already dead */ }
+      }, this.timeoutMs);
 
       proc.stdout!.setEncoding("utf-8");
       proc.stdout!.on("data", (chunk: string) => {
@@ -150,6 +160,7 @@ export class DispatcherManager {
       proc.stderr!.on("data", () => {});
 
       proc.on("close", (code: number | null) => {
+        clearTimeout(killTimer);
         if (buffer.trim()) {
           let evt: unknown;
           try {
@@ -183,6 +194,7 @@ export class DispatcherManager {
       });
 
       proc.on("error", (err: NodeJS.ErrnoException) => {
+        clearTimeout(killTimer);
         clearInterval(agentState.timer);
         agentState.status = "error" as AgentStatus;
         agentState.lastWork = `Error: ${err.message}`;
