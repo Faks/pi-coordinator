@@ -2,7 +2,7 @@
 
 A [pi](https://github.com/earendil-works/pi-coding-agent) extension that transforms the primary agent into a pure dispatcher/orchestrator. The coordinator is locked to one tool (`dispatch_agent`) and delegates all real work to a built-in team of three specialist subagents.
 
-> **Credit:** Concept originally by [Mario Zechner](https://github.com/mariozechner). This is a complete rewrite — architecture, code, and documentation have been rebuilt from scratch.
+> **Credit:** Original concept from [skidvis/pi-coordinator](https://github.com/skidvis/pi-coordinator). This is a complete rewrite — architecture, code, and documentation have been rebuilt from scratch.
 
 > **Security:** pi packages run with full system access. Review the [source](https://github.com/Faks/pi-coordinator) before installing.
 
