@@ -7,7 +7,7 @@
  * Four-phase workflow: Research → Synthesis → Implementation → Verification
  * Shared scratchpad at .pi/scratchpad/ for cross-agent knowledge sharing.
  *
- * Usage: pi -e extensions/index.ts
+ * Usage: pi -e src/index.ts
  *
  * Architecture pattern: pi-llama-cpp
  * - Thin entry point that wires together managers
