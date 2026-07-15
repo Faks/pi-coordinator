@@ -1,6 +1,6 @@
 # pi-coordinator
 
-A [pi](https://github.com/mariozechner/pi-coding-agent) extension that transforms the primary agent into a pure dispatcher/orchestrator. The coordinator is locked to one tools (`dispatch_agent`) and delegates all real work to a built-in team of three specialist subagents.
+A [pi](https://github.com/earendil-works/pi-coding-agent) extension that transforms the primary agent into a pure dispatcher/orchestrator. The coordinator is locked to one tools (`dispatch_agent`) and delegates all real work to a built-in team of three specialist subagents.
 
 ![pi-coordinator screenshot](Screenshot.png)
 
@@ -173,7 +173,37 @@ No build step is needed. pi compiles TypeScript automatically at install time.
 
 ## Requirements
 
-- [pi coding agent](https://github.com/mariozechner/pi-coding-agent) installed and on `PATH`
+- [pi coding agent](https://github.com/earendil-works/pi-coding-agent) installed and on `PATH`
+
+---
+
+## Testing
+
+The project includes two test suites:
+
+### Unit Tests
+
+Fast unit tests with full mocking. Run with:
+
+```bash
+npm test
+```
+
+### Integration Tests
+
+Integration tests that validate real subprocess construction, file system operations, tmux log file creation, and error handling. These are opt-in via environment variable:
+
+```bash
+npm run test:integration
+```
+
+Or run both suites together:
+
+```bash
+npm run test:all
+```
+
+**Note:** Integration tests do NOT require a running tmux session or actual `pi` binary — they validate subprocess argument construction, JSON parsing, and file system behavior using mocked spawns.
 
 ---
 

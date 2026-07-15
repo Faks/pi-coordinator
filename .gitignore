@@ -1,1 +1,16 @@
 .pi/
+
+# Dependencies
+node_modules/
+
+# Build/coverage
+coverage/
+
+# Lock files
+package-lock.json
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
