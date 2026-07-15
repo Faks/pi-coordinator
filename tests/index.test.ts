@@ -8,6 +8,7 @@ vi.mock("node:fs", () => ({
   existsSync: vi.fn(() => false),
   readdirSync: vi.fn(() => []),
   mkdirSync: vi.fn(),
+  homedir: vi.fn(() => "/tmp/test-home"),
 }));
 
 describe("index.ts", () => {

@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { AgentDef, AgentState } from "../src/interfaces/agent.js";
 import type { AgentStatus } from "../src/enums/agent-status.js";
 import type { AgentRole } from "../src/enums/agent-role.js";
+import type { ModelConfigManager } from "../src/managers/model-config-manager.js";
 
 /**
  * Create a mock AgentDef for testing.
@@ -96,3 +97,27 @@ export const createMockAgentManager = (
     getCatalogString: vi.fn(() => "mock catalog"),
   };
 };
+
+/**
+ * Create a mock ModelConfigManager for testing.
+ */
+export const createMockModelConfigManager = () => ({
+  getModel: vi.fn((role: string) => "kilo/google/gemini-2.5-flash-lite:free"),
+  getPrompt: vi.fn((role: string) => `You are a ${role} agent.`),
+  setModel: vi.fn(),
+  setPrompt: vi.fn(),
+  getAllModels: vi.fn(() => ({
+    researcher: "kilo/google/gemini-2.5-flash-lite:free",
+    implementer: "kilo/google/gemini-2.5-flash-lite:free",
+    verifier: "kilo/google/gemini-2.5-flash-lite:free",
+  })),
+  getAllPrompts: vi.fn(() => ({
+    researcher: "You are a researcher agent.",
+    implementer: "You are an implementer agent.",
+    verifier: "You are a verifier agent.",
+  })),
+  getProjectModelConfig: vi.fn(() => ({})),
+  getGlobalModelConfig: vi.fn(() => ({})),
+  resetProjectModel: vi.fn(),
+  resetGlobalModel: vi.fn(),
+});

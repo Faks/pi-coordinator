@@ -5,14 +5,16 @@ describe("managers/dispatcher-manager.ts", () => {
   let ctx: ReturnType<typeof import("./mocks.js").createMockCtx>;
   let updateWidget: ReturnType<typeof vi.fn>;
   let logger: ReturnType<typeof import("../src/utils/tmux-logger.js").TmuxLogger>;
+  let modelConfigManager: ReturnType<typeof import("./mocks.js").createMockModelConfigManager>;
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    const { createMockCtx } = await import("./mocks.js");
+    const { createMockCtx, createMockModelConfigManager } = await import("./mocks.js");
     const { TmuxLogger } = await import("../src/utils/tmux-logger.js");
     ctx = createMockCtx();
     updateWidget = vi.fn();
     logger = new TmuxLogger("/tmp/test");
+    modelConfigManager = createMockModelConfigManager();
   });
 
   function createMockProcess(onEvent: (event: string, cb: (...args: unknown[]) => void) => void) {
@@ -36,6 +38,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
     );
     expect(manager).toBeDefined();
   });
@@ -49,6 +52,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
     expect(manager).toBeDefined();
@@ -68,6 +72,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -109,6 +114,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -145,6 +151,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -180,6 +187,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -219,6 +227,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -261,6 +270,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -296,6 +306,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -330,6 +341,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -367,6 +379,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -403,6 +416,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -441,6 +455,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx: customCtx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -475,6 +490,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx: { ...ctx, model: null }, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -509,6 +525,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -547,6 +564,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -582,6 +600,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -620,6 +639,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -657,6 +677,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -697,6 +718,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 
@@ -740,6 +762,7 @@ describe("managers/dispatcher-manager.ts", () => {
     const manager = new DispatcherManager(
       { sessionDir: "/tmp/sessions", ctx, updateWidget },
       logger,
+      modelConfigManager,
       mockSpawn,
     );
 

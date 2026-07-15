@@ -16,6 +16,7 @@ import {
   AGENT_TIMEOUT_MS,
 } from "../constants.js";
 import type { AgentStatus } from "../enums/agent-status.js";
+import type { ModelConfigManager } from "./model-config-manager.js";
 
 /**
  * Manages the lifecycle of agent subprocesses.
@@ -31,6 +32,7 @@ export class DispatcherManager {
   constructor(
     private readonly options: DispatcherOptions,
     private readonly logger: TmuxLogger,
+    private readonly modelConfigManager?: ModelConfigManager,
     spawnFactory?: SpawnFactory,
   ) {
     this.spawn = spawnFactory || _spawn;
@@ -58,10 +60,18 @@ export class DispatcherManager {
 
     // Use configured model, or fall back to a reliable free cloud model
     // (local llama.cpp servers are often unreachable and cause hangs)
+    // Priority: CLI context model > modelConfigManager per-role override > default
     const ctxModel = this.options.ctx.model
       ? `${this.options.ctx.model.provider}/${this.options.ctx.model.id}`
       : null;
-    const model = ctxModel || "kilo/google/gemini-2.5-flash-lite:free";
+    let model: string;
+    if (ctxModel) {
+      model = ctxModel;
+    } else if (this.modelConfigManager) {
+      model = this.modelConfigManager.getModel(agentState.def.name);
+    } else {
+      model = "kilo/google/gemini-2.5-flash-lite:free";
+    }
     const agentKey = agentState.def.name.toLowerCase().replace(/\s+/g, "-");
     const sessionFile = `${this.options.sessionDir}/${agentKey}.json`;
 

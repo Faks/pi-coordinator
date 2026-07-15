@@ -7,13 +7,15 @@ import type { AgentRole } from "../enums/agent-role.js";
 import type { AgentStatus } from "../enums/agent-status.js";
 
 /**
- * Definition of an agent — its name, description, tools, and system prompt.
+ * Definition of an agent — its name, description, tools, system prompt, model, and custom prompt.
  */
 export interface AgentDef {
   name: AgentRole;
   description: string;
   tools: string;
   systemPrompt: string;
+  model?: string; // Optional per-agent model override
+  customSystemPrompt?: string; // Optional custom system prompt for this agent
 }
 
 /**
@@ -53,6 +55,7 @@ export interface DispatchResult {
  */
 export interface AgentManagerOptions {
   sessionDir: string;
+  modelConfigManager?: unknown; // Will be typed as ModelConfigManager once we import it
 }
 
 /**

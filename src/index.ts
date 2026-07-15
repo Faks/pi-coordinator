@@ -35,6 +35,7 @@ import { join } from "node:path";
 import { AgentManager } from "./managers/agent-manager.js";
 import { DispatcherManager } from "./managers/dispatcher-manager.js";
 import { WidgetManager } from "./managers/widget-manager.js";
+import { ModelConfigManager } from "./managers/model-config-manager.js";
 
 // ── Models ───────────────────────────────────────────────────────────────
 // (DispatchResultModel not needed — results are built inline)
@@ -65,7 +66,10 @@ import {
   SESSION_DIR,
   TOOL_NAME,
   WIDGET_NAME,
+  AGENT_MODELS_FILE,
+  AGENT_PROMPTS_FILE,
 } from "./constants.js";
+import type { AgentRole } from "./enums/agent-role.js";
 
 /**
  * Coordinator — main class that wires all managers together
@@ -76,6 +80,7 @@ class Coordinator {
   private widgetManager = new WidgetManager(() => this.agentManager.states);
   private tmuxLogger: TmuxLogger | null = null;
   private dispatcher: DispatcherManager | null = null;
+  private modelConfigManager: ModelConfigManager | null = null;
   private sessionDir = "";
   private scratchpadDir = "";
 
@@ -291,10 +296,12 @@ class Coordinator {
       this.sessionDir = join(ctx.cwd, SESSION_DIR);
       this.initSessionFiles(ctx);
       this.agentManager.initialize({ sessionDir: this.sessionDir });
+      this.modelConfigManager = new ModelConfigManager({ cwd: ctx.cwd });
       this.tmuxLogger = new TmuxLogger(ctx.cwd);
       this.dispatcher = new DispatcherManager(
         { sessionDir: this.sessionDir, ctx, updateWidget: () => this.updateWidget() },
         this.tmuxLogger,
+        this.modelConfigManager,
       );
       // Guard: UI methods may not exist in headless/-p mode
       if (ctx.hasUI) {
@@ -334,6 +341,114 @@ class Coordinator {
 
       renderResult(result, options, theme) {
         return coordinator.renderResult(result as any, options, theme);
+      },
+    });
+
+    // Register set_model command
+    pi.registerCommand({
+      name: "set_model",
+      description: "Set the model for an agent role (researcher, implementer, verifier). Use --global flag to set globally.",
+      parameters: Type.Object({
+        role: Type.String({ description: "Agent role (researcher, implementer, verifier)" }),
+        model: Type.String({ description: "Model to use (e.g., kilo/google/gemini-2.5-flash-lite:free)" }),
+        global: Type.Boolean({ description: "Set globally instead of project-specific", default: false }),
+      }),
+      async execute(_commandId, params) {
+        if (!coordinator.modelConfigManager) {
+          return { content: [{ type: "text" as const, text: "Model configuration not initialized." }], details: {} };
+        }
+
+        const { role, model, global = false } = params as { role: string; model: string; global?: boolean };
+        const roleKey = role.toLowerCase() as AgentRole;
+
+        if (!Object.values(AgentRole).includes(roleKey)) {
+          return {
+            content: [{ type: "text" as const, text: `Invalid role: ${role}. Valid roles: researcher, implementer, verifier.` }],
+            details: { role, model, global },
+          };
+        }
+
+        coordinator.modelConfigManager.setModel(roleKey, model, global);
+        return {
+          content: [{ type: "text" as const, text: `Model set to ${model} for ${role} agent${global ? " (global)" : " (project)"}.` }],
+          details: { role, model, global },
+        };
+      },
+    });
+
+    // Register set_prompt command
+    pi.registerCommand({
+      name: "set_prompt",
+      description: "Set the system prompt for an agent role (researcher, implementer, verifier). Use --global flag to set globally.",
+      parameters: Type.Object({
+        role: Type.String({ description: "Agent role (researcher, implementer, verifier)" }),
+        prompt: Type.String({ description: "System prompt to use" }),
+        global: Type.Boolean({ description: "Set globally instead of project-specific", default: false }),
+      }),
+      async execute(_commandId, params) {
+        if (!coordinator.modelConfigManager) {
+          return { content: [{ type: "text" as const, text: "Model configuration not initialized." }], details: {} };
+        }
+
+        const { role, prompt, global = false } = params as { role: string; prompt: string; global?: boolean };
+        const roleKey = role.toLowerCase() as AgentRole;
+
+        if (!Object.values(AgentRole).includes(roleKey)) {
+          return {
+            content: [{ type: "text" as const, text: `Invalid role: ${role}. Valid roles: researcher, implementer, verifier.` }],
+            details: { role, prompt, global },
+          };
+        }
+
+        coordinator.modelConfigManager.setPrompt(roleKey, prompt, global);
+        return {
+          content: [{ type: "text" as const, text: `System prompt set for ${role} agent${global ? " (global)" : " (project)"}.` }],
+          details: { role, prompt, global },
+        };
+      },
+    });
+
+    // Register get_models command
+    pi.registerCommand({
+      name: "get_models",
+      description: "Get the current model configuration for all agent roles.",
+      parameters: Type.Object({}),
+      async execute() {
+        if (!coordinator.modelConfigManager) {
+          return { content: [{ type: "text" as const, text: "Model configuration not initialized." }], details: {} };
+        }
+
+        const models = coordinator.modelConfigManager.getAllModels();
+        const modelList = Object.entries(models)
+          .map(([role, model]) => `  ${role}: ${model}`)
+          .join("\n");
+
+        return {
+          content: [{ type: "text" as const, text: `Current model configuration:\n${modelList}` }],
+          details: { models },
+        };
+      },
+    });
+
+    // Register get_prompts command
+    pi.registerCommand({
+      name: "get_prompts",
+      description: "Get the current system prompt configuration for all agent roles.",
+      parameters: Type.Object({}),
+      async execute() {
+        if (!coordinator.modelConfigManager) {
+          return { content: [{ type: "text" as const, text: "Model configuration not initialized." }], details: {} };
+        }
+
+        const prompts = coordinator.modelConfigManager.getAllPrompts();
+        const promptList = Object.entries(prompts)
+          .map(([role, prompt]) => `  ${role}: ${prompt.split("\n")[0]}...`)
+          .join("\n");
+
+        return {
+          content: [{ type: "text" as const, text: `Current system prompt configuration:\n${promptList}` }],
+          details: { prompts },
+        };
       },
     });
   }

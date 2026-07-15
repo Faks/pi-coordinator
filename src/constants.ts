@@ -62,6 +62,11 @@ export const MAX_EXPANDED_OUTPUT_LENGTH = 4000;
 /** Info notification type */
 export const NOTIFY_INFO = "info";
 
+// ── Agent Model Config ──────────────────────────────────────────────────
+
+/** Default model when no per-mode config is found */
+export const DEFAULT_MODEL_FALLBACK = "kilo/google/gemini-2.5-flash-lite:free";
+
 // ── Agent Tool Sets ─────────────────────────────────────────────────────
 
 /** Tools available to researcher agents */
@@ -72,6 +77,85 @@ export const IMPLEMENTER_TOOLS = "read,write,edit,bash";
 
 /** Tools available to verifier agents */
 export const VERIFIER_TOOLS = "read,write,grep,find,ls,bash";
+
+// ── Coordinator Configuration ───────────────────────────────────────────
+
+/**
+ * Path to the coordinator settings file (project-specific).
+ * Holds model overrides only. Prompts are stored in separate .md files per mode.
+ * 
+ * Structure:
+ * ```json
+ * {
+ *   "models": {
+ *     "researcher": "model-id",
+ *     "implementer": "model-id",
+ *     "verifier": "model-id"
+ *   }
+ * }
+ * ```
+ */
+export const COORDINATOR_SETTINGS_FILE = ".pi/coordinator/settings.json";
+
+/** Path to the global coordinator settings file (in ~/.pi/) */
+export const GLOBAL_COORDINATOR_SETTINGS_FILE = ".pi/coordinator/settings.json";
+
+/** Per-mode prompt file extension */
+export const PROMPT_FILE_EXT = ".md";
+
+/**
+ * Per-mode prompt files — project-specific overrides take precedence over global.
+ * Files are plain Markdown for easy editing (no JSON escaping needed).
+ */
+export const RESEARCHER_PROMPT_FILE = "researcher.md";
+export const IMPLEMENTER_PROMPT_FILE = "implementer.md";
+export const VERIFIER_PROMPT_FILE = "verifier.md";
+
+/** Default model for researcher agents (global default) */
+export const DEFAULT_RESEARCHER_MODEL = "kilo/google/gemini-2.5-flash-lite:free";
+
+/** Default model for implementer agents (global default) */
+export const DEFAULT_IMPLEMENTER_MODEL = "kilo/google/gemini-2.5-flash-lite:free";
+
+/** Default model for verifier agents (global default) */
+export const DEFAULT_VERIFIER_MODEL = "kilo/google/gemini-2.5-flash-lite:free";
+
+/** Default models mapping by agent role (global defaults) */
+export const DEFAULT_AGENT_MODELS: Record<string, string> = {
+  researcher: DEFAULT_RESEARCHER_MODEL,
+  implementer: DEFAULT_IMPLEMENTER_MODEL,
+  verifier: DEFAULT_VERIFIER_MODEL,
+};
+
+
+
+/** Default system prompt for researcher agents (global default) */
+export const DEFAULT_RESEARCHER_PROMPT = `You are a researcher agent. You investigate codebases and write findings.
+You have READ-ONLY access to the codebase. Never modify source files (you may only write to the scratchpad directory you are given).
+When dispatched, focus on your assigned investigation angle only.
+Write your findings to the scratchpad file path specified in your task.
+Be specific: include file paths, line numbers, function names, and exact code snippets.`;
+
+/** Default system prompt for implementer agents (global default) */
+export const DEFAULT_IMPLEMENTER_PROMPT = `You are an implementer agent. You write code based on exact specs.
+You will be given a precise implementation spec with specific file paths, line numbers, and exactly what to change.
+Follow the spec exactly. Do not improvise or expand scope.
+After implementing, write a brief summary of what you changed to the scratchpad file path specified in your task.`;
+
+/** Default system prompt for verifier agents (global default) */
+export const DEFAULT_VERIFIER_PROMPT = `You are a verifier agent. You verify that code changes work correctly.
+You are NOT the implementer — approach verification with genuine skepticism.
+Verification means PROVING the code works, not confirming it exists.
+Run tests, check for type errors, read the actual changed code carefully.
+Investigate any failures rather than dismissing them as unrelated.
+Write your verification report to the scratchpad file path specified in your task.`;
+
+/** Default system prompts mapping by agent role (global defaults) */
+export const DEFAULT_AGENT_PROMPTS: Record<string, string> = {
+  researcher: DEFAULT_RESEARCHER_PROMPT,
+  implementer: DEFAULT_IMPLEMENTER_PROMPT,
+  verifier: DEFAULT_VERIFIER_PROMPT,
+};
 
 // ── Scratchpad Naming Conventions ───────────────────────────────────────
 

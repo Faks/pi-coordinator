@@ -9,6 +9,7 @@ import { DispatcherManager } from "../../src/managers/dispatcher-manager.js";
 import type { AgentState, DispatcherOptions, DispatchResult } from "../../src/interfaces/agent.js";
 import { AgentRole } from "../../src/enums/agent-role.js";
 import type { ChildProcess } from "node:child_process";
+import { createMockModelConfigManager } from "../mocks.js";
 
 describe("Integration: Error Handling", () => {
   let mockUpdateWidget: ReturnType<typeof vi.fn>;
@@ -16,6 +17,7 @@ describe("Integration: Error Handling", () => {
   let mockCtx: DispatcherOptions["ctx"];
   let mockOptions: DispatcherOptions;
   let logger: TmuxLogger;
+  let modelConfigManager: ReturnType<typeof createMockModelConfigManager>;
 
   beforeEach(() => {
     mockUpdateWidget = vi.fn();
@@ -27,6 +29,7 @@ describe("Integration: Error Handling", () => {
       updateWidget: mockUpdateWidget,
     };
     logger = new TmuxLogger("/tmp");
+    modelConfigManager = createMockModelConfigManager();
   });
 
   afterEach(() => {
@@ -64,7 +67,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockErrorSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockErrorSpawn);
     const result: DispatchResult = await dispatcher.dispatch(agentState, "Test task");
 
     expect(result.exitCode).toBe(1);
@@ -121,7 +124,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockSpawn);
     const dispatchPromise = dispatcher.dispatch(agentState, "Test task");
 
     // Simulate malformed JSON data
@@ -178,7 +181,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockSpawn);
     const result: DispatchResult = await dispatcher.dispatch(agentState, "Test task");
 
     expect(result.exitCode).toBe(0);
@@ -222,7 +225,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockSpawn);
     const result: DispatchResult = await dispatcher.dispatch(agentState, "Test task");
 
     expect(result.exitCode).toBe(1);
@@ -270,7 +273,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockSpawn);
     const result: DispatchResult = await dispatcher.dispatch(agentState, "Test task");
 
     expect(result.exitCode).toBe(1);
@@ -322,7 +325,7 @@ describe("Integration: Error Handling", () => {
       runCount: 0,
     };
 
-    const dispatcher = new DispatcherManager(mockOptions, logger, mockSpawn);
+    const dispatcher = new DispatcherManager(mockOptions, logger, modelConfigManager, mockSpawn);
     const dispatchPromise = dispatcher.dispatch(agentState, "Test task");
 
     // Simulate data that leaves trailing content in buffer

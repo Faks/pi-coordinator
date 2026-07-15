@@ -10,7 +10,11 @@ import {
   DOTS_PERIOD,
   MAX_EXPANDED_OUTPUT_LENGTH,
   MAX_OUTPUT_LENGTH,
+  DEFAULT_AGENT_MODELS,
+  DEFAULT_MODEL_FALLBACK,
 } from "../constants.js";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Converts a kebab-case agent name to a display name.
@@ -76,6 +80,55 @@ export function getStatusIcon(status: AgentStatus): string {
     case AgentStatus.ERROR:
       return "✗";
   }
+}
+
+/**
+ * Resolves the model to use for a given agent role.
+ *
+ * Priority:
+ * 1. Per-mode config from `.pi/agent-models.json` (if it exists)
+ * 2. Default model for the role from DEFAULT_AGENT_MODELS
+ * 3. Context model from pi (if provided)
+ * 4. Global fallback DEFAULT_MODEL_FALLBACK
+ *
+ * @param agentRole - The agent role (e.g., "researcher", "implementer", "verifier")
+ * @param cwd - The current working directory (for reading config)
+ * @param ctxModel - Optional context model from pi runtime
+ * @returns The resolved model string (e.g., "kilo/google/gemini-2.5-flash-lite:free")
+ */
+export function resolveModel(
+  agentRole: string,
+  cwd: string,
+  ctxModel?: { provider: string; id: string },
+): string {
+  const roleKey = agentRole.toLowerCase();
+
+  // 1. Try per-mode config file
+  const configPath = join(cwd, ".pi", "agent-models.json");
+  if (existsSync(configPath)) {
+    try {
+      const raw = readFileSync(configPath, "utf-8");
+      const config = JSON.parse(raw) as Record<string, string>;
+      if (config[roleKey]) {
+        return config[roleKey];
+      }
+    } catch {
+      // Config file is invalid — fall through to defaults
+    }
+  }
+
+  // 2. Use default model for this role
+  if (DEFAULT_AGENT_MODELS[roleKey]) {
+    return DEFAULT_AGENT_MODELS[roleKey];
+  }
+
+  // 3. Fall back to context model if available
+  if (ctxModel) {
+    return `${ctxModel.provider}/${ctxModel.id}`;
+  }
+
+  // 4. Global fallback
+  return DEFAULT_MODEL_FALLBACK;
 }
 
 /**

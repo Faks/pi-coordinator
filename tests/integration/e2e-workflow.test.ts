@@ -19,6 +19,7 @@ import {
   IMPLEMENTER_TOOLS,
   VERIFIER_TOOLS,
 } from "../../src/constants.js";
+import { createMockModelConfigManager } from "../mocks.js";
 
 describe("Integration: E2E Workflow", () => {
   let mockUpdateWidget: ReturnType<typeof vi.fn>;
@@ -28,6 +29,7 @@ describe("Integration: E2E Workflow", () => {
   let logger: TmuxLogger;
   let agentManager: AgentManager;
   let dispatcher: DispatcherManager;
+  let modelConfigManager: ReturnType<typeof createMockModelConfigManager>;
 
   const now = Date.now();
 
@@ -35,6 +37,7 @@ describe("Integration: E2E Workflow", () => {
     mockUpdateWidget = vi.fn();
     mockNotify = vi.fn();
     mockSpawn = vi.fn<() => ChildProcess>();
+    modelConfigManager = createMockModelConfigManager();
 
     tempSessionDir = `/tmp/test-sessions-${now}`;
     logger = new TmuxLogger("/tmp");
@@ -48,7 +51,7 @@ describe("Integration: E2E Workflow", () => {
     agentManager = new AgentManager();
     agentManager.initialize({ sessionDir: tempSessionDir });
 
-    dispatcher = new DispatcherManager(options, logger, mockSpawn);
+    dispatcher = new DispatcherManager(options, logger, modelConfigManager, mockSpawn);
   });
 
   afterEach(() => {
