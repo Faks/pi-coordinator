@@ -296,14 +296,17 @@ class Coordinator {
         { sessionDir: this.sessionDir, ctx, updateWidget: () => this.updateWidget() },
         this.tmuxLogger,
       );
-      this.initWidget(ctx);
+      // Guard: UI methods may not exist in headless/-p mode
+      if (ctx.hasUI) {
+        this.initWidget(ctx);
+        ctx.ui.setStatus(
+          WIDGET_NAME,
+          `Coordinator (${this.agentManager.size} agents)`,
+        );
+        const members = this.agentManager.getMemberNames().join(", ");
+        ctx.ui.notify(`Coordinator mode active — ${members}\n\n` + NOTIFY_INFO);
+      }
       pi.setActiveTools([TOOL_NAME]);
-      ctx.ui.setStatus(
-        WIDGET_NAME,
-        `Coordinator (${this.agentManager.size} agents)`,
-      );
-      const members = this.agentManager.getMemberNames().join(", ");
-      ctx.ui.notify(`Coordinator mode active — ${members}\n\n` + NOTIFY_INFO);
     });
 
     // Register dispatch_agent tool

@@ -36,6 +36,7 @@ export const createMockAgentState = (
  */
 export const createMockCtx = () => ({
   cwd: "/tmp/test-coordinator",
+  hasUI: true,
   ui: {
     setWidget: vi.fn(),
     setStatus: vi.fn(),
