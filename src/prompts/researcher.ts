@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Researcher agent system prompt.
  */

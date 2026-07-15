@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Common utility functions used across the coordinator extension.
  */
@@ -102,7 +104,8 @@ export function renderAnimatedDots(
           DOTS_COLORS.length +
           DOTS_COLORS.length) %
         DOTS_COLORS.length;
-      result += theme.fg(DOTS_COLORS[gi], "·");
+      const color = DOTS_COLORS[gi]!;
+      result += theme.fg(color, "·");
     } else {
       result += theme.fg("dim", "·");
     }

@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Verifier agent system prompt.
  */

@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Implementer agent system prompt.
  */

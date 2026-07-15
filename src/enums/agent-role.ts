@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * The three agent roles in the coordinator system.
  */

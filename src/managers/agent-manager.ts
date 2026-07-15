@@ -3,6 +3,8 @@
  * Handles initialization, lookup, and status transitions.
  */
 
+"use strict";
+
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { AgentDef, AgentState, AgentManagerOptions } from "../interfaces/agent.js";

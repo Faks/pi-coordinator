@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * All magic numbers, strings, and defaults for the coordinator extension.
  * Zero magic numbers anywhere in the codebase.

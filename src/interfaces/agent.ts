@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Agent-related interfaces for the coordinator extension.
  */

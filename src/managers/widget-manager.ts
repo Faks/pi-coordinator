@@ -3,6 +3,8 @@
  * Handles animation frames, rendering, and invalidation.
  */
 
+"use strict";
+
 import { Text } from "@earendil-works/pi-tui";
 import type { AgentState } from "../interfaces/agent.js";
 import type { AgentStatus } from "../enums/agent-status.js";
@@ -72,7 +74,9 @@ export class WidgetManager {
             );
             while (cards.length < cols)
               cards.push(Array(1).fill(" ".repeat(colWidth)));
-            const cardHeight = cards[0].length;
+            const firstCard = cards[0];
+            if (!firstCard) continue;
+            const cardHeight = firstCard.length;
             for (let line = 0; line < cardHeight; line++) {
               rows.push(cards.map((card) => card[line] || ""));
             }

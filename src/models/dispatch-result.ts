@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * DispatchResult model with helper methods.
  */

@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Event interfaces for the coordinator extension.
  */

@@ -1,3 +1,5 @@
+"use strict";
+
 /**
  * Abstract base class for agent state management.
  * Provides common functionality for status transitions, timer management,
@@ -15,7 +17,6 @@ import { STATUS_UPDATE_INTERVAL } from "../constants.js";
  */
 export abstract class BaseAgent {
   protected state: AgentState;
-  private timer: ReturnType<typeof setInterval> | undefined;
   protected startTime = 0;
 
   constructor(def: AgentDef, sessionFile: string | null) {
@@ -74,7 +75,7 @@ export abstract class BaseAgent {
    */
   start(task: string, updateWidget: () => void): void {
     this.startTime = Date.now();
-    this.state.status = "running";
+    this.state.status = "running" as AgentStatus;
     this.state.task = task;
     this.state.toolCount = 0;
     this.state.elapsed = 0;
@@ -97,7 +98,7 @@ export abstract class BaseAgent {
       this.state.timer = undefined;
     }
     this.state.elapsed = Date.now() - this.startTime;
-    this.state.status = status;
+    this.state.status = status as AgentStatus;
     updateWidget();
   }
 

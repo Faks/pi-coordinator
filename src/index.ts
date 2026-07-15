@@ -16,7 +16,9 @@
  * - All constants in constants.ts, no magic numbers
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+"use strict";
+
+import type { ExtensionAPI, AgentToolResult } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { Text } from "@earendil-works/pi-tui";
 import {
@@ -35,8 +37,7 @@ import { DispatcherManager } from "./managers/dispatcher-manager.js";
 import { WidgetManager } from "./managers/widget-manager.js";
 
 // ── Models ───────────────────────────────────────────────────────────────
-
-import { DispatchResultModel } from "./models/dispatch-result.js";
+// (DispatchResultModel not needed — results are built inline)
 
 // ── Utilities ────────────────────────────────────────────────────────────
 
@@ -49,7 +50,7 @@ import {
 
 // ── Interfaces ───────────────────────────────────────────────────────────
 
-import type { DispatchParams, DispatchResult } from "./interfaces/agent.js";
+import type { DispatchParams } from "./interfaces/agent.js";
 
 // ── Prompts ──────────────────────────────────────────────────────────────
 
@@ -58,9 +59,7 @@ import { coordinatorSystemPrompt } from "./prompts/coordinator.js";
 // ── Constants ────────────────────────────────────────────────────────────
 
 import {
-  NOTIFY_ERROR,
   NOTIFY_INFO,
-  NOTIFY_SUCCESS,
   SCRATCHPAD_DIR,
   SCRATCHPAD_README,
   SESSION_DIR,
@@ -101,7 +100,7 @@ class Coordinator {
   /**
    * Updates the widget — tick animation frame and request re-render.
    */
-  private updateWidget(ctx: { ui: { requestRender(): void } }): void {
+  private updateWidget(): void {
     this.widgetManager.tick();
     this.widgetManager.invalidate();
   }
@@ -147,15 +146,15 @@ class Coordinator {
     params: DispatchParams,
     onUpdate:
       | ((update: {
-          content: { type: string; text: string }[];
+          content: { type: "text"; text: string }[];
           details: Record<string, unknown>;
         }) => void)
       | undefined,
-    ctx: {
+    _ctx: {
       model?: { provider: string; id: string };
       ui: { notify(msg: string, type?: string): void };
     },
-  ): Promise<{ content: { type: string; text: string }[]; details: Record<string, unknown> }> {
+  ): Promise<AgentToolResult<Record<string, unknown>>> {
     const { agent, task } = params;
     const state = this.agentManager.getAgent(agent);
 
@@ -163,7 +162,7 @@ class Coordinator {
       const available = this.agentManager.getMemberNames().join(", ");
       return {
         content: [
-          { type: "text", text: `Agent "${agent}" not found. Available: ${available}` },
+          { type: "text" as const, text: `Agent "${agent}" not found. Available: ${available}` },
         ],
         details: { agent, task, status: "error", elapsed: 0, exitCode: 1, fullOutput: "" },
       };
@@ -172,23 +171,20 @@ class Coordinator {
     if (state.status === "running") {
       return {
         content: [
-          { type: "text", text: `Agent "${displayName(state.def.name)}" is already running. Wait for it to finish.` },
+          { type: "text" as const, text: `Agent "${displayName(state.def.name)}" is already running. Wait for it to finish.` },
         ],
         details: { agent, task, status: "error", elapsed: 0, exitCode: 1, fullOutput: "" },
       };
     }
 
     if (!this.dispatcher) {
-      return {
-        content: [{ type: "text", text: "Dispatcher not initialized." }],
-        details: { agent, task, status: "error", elapsed: 0, exitCode: 1, fullOutput: "" },
-      };
+      return { content: [{ type: "text" as const, text: "Dispatcher not initialized." }], details: { agent, task, status: "error", elapsed: 0, exitCode: 1, fullOutput: "" } };
     }
 
     try {
       if (onUpdate) {
         onUpdate({
-          content: [{ type: "text", text: `Dispatching to ${agent}...` }],
+          content: [{ type: "text" as const, text: `Dispatching to ${agent}...` }],
           details: { agent, task, status: "dispatching" },
         });
       }
@@ -198,7 +194,7 @@ class Coordinator {
       const status = result.exitCode === 0 ? "done" : "error";
 
       return {
-        content: [{ type: "text", text: `${result.output}\n\n${formatted}` }],
+        content: [{ type: "text" as const, text: `${result.output}\n\n${formatted}` }],
         details: {
           agent,
           task,
@@ -211,7 +207,7 @@ class Coordinator {
     } catch (err: unknown) {
       const msg = (err as Error)?.message || String(err);
       return {
-        content: [{ type: "text", text: `Error dispatching to ${agent}: ${msg}` }],
+        content: [{ type: "text" as const, text: `Error dispatching to ${agent}: ${msg}` }],
         details: { agent, task, status: "error", elapsed: 0, exitCode: 1, fullOutput: "" },
       };
     }
@@ -297,7 +293,7 @@ class Coordinator {
       this.agentManager.initialize({ sessionDir: this.sessionDir });
       this.tmuxLogger = new TmuxLogger(ctx.cwd);
       this.dispatcher = new DispatcherManager(
-        { sessionDir: this.sessionDir, ctx, updateWidget: () => this.updateWidget(ctx.ui) },
+        { sessionDir: this.sessionDir, ctx, updateWidget: () => this.updateWidget() },
         this.tmuxLogger,
       );
       this.initWidget(ctx);
@@ -334,7 +330,7 @@ class Coordinator {
       },
 
       renderResult(result, options, theme) {
-        return coordinator.renderResult(result, options, theme);
+        return coordinator.renderResult(result as any, options, theme);
       },
     });
   }

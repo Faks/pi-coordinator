@@ -3,6 +3,8 @@
  * Spawns pi processes, parses JSON events, and handles cleanup.
  */
 
+"use strict";
+
 import { spawn as _spawn } from "node:child_process";
 import type { AgentState, DispatchResult, DispatcherOptions } from "../interfaces/agent.js";
 import { TmuxLogger } from "../utils/tmux-logger.js";
@@ -11,9 +13,9 @@ import { displayName } from "../utils/helpers.js";
 import {
   DEFAULT_MODEL,
   PI_MODE,
-  PI_NO_EXTENSIONS,
   PI_THINKING,
 } from "../constants.js";
+import type { AgentStatus } from "../enums/agent-status.js";
 
 /**
  * Manages the lifecycle of agent subprocesses.
@@ -39,7 +41,7 @@ export class DispatcherManager {
    */
   async dispatch(agentState: AgentState, task: string): Promise<DispatchResult> {
     this.startTime = Date.now();
-    agentState.status = "running";
+    agentState.status = "running" as AgentStatus;
     agentState.task = task;
     agentState.toolCount = 0;
     agentState.elapsed = 0;
@@ -164,7 +166,7 @@ export class DispatcherManager {
         }
         clearInterval(agentState.timer);
         agentState.elapsed = Date.now() - this.startTime;
-        agentState.status = code === 0 ? "done" : "error";
+        agentState.status = code === 0 ? "done" as AgentStatus : "error" as AgentStatus;
         if (code === 0) agentState.sessionFile = sessionFile;
 
         const full = chunks.join("");
@@ -182,7 +184,7 @@ export class DispatcherManager {
 
       proc.on("error", (err: NodeJS.ErrnoException) => {
         clearInterval(agentState.timer);
-        agentState.status = "error";
+        agentState.status = "error" as AgentStatus;
         agentState.lastWork = `Error: ${err.message}`;
         this.options.updateWidget();
         resolve({
